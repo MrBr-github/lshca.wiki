@@ -1,3 +1,3 @@
 Welcome to the lshca wiki!
 
-lshca features overview 
+[[lshca features overview|Features-overview]]

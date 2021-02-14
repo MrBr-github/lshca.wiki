@@ -10,7 +10,7 @@
 
 # Use cases and special features
 * [Clusters debugging](#Clusters-debugging)
-* Elastic output
+* [Elastic output](Elastic-output)
 
 ***
 # System view
@@ -207,3 +207,56 @@ $ pdsh -w rain-[01-04] ' lshca -onot PN,SN,Tempr -ow Dev=#1 -w roce' | clubak --
   0000:18:00.1 |             | enp24s0f1 |  0   |   up   | Lossless
   ------------------------------------------------------------------
 ``` 
+
+# Elastic output
+Elastic output goal is to reduce irrelevant output to ease human readability<br>
+For example:
+* don't show SRIOV related column if SRIOV not configured
+* don't show ip status if this interface has link down
+
+For more elastic rules see [[extended help|Extended-help]]
+
+Output with elastic output enabled (default)
+```
+#lshca -ow Dev=#2
+---------------------------------------------------------------------------------------------------
+Dev #2
+ Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
+ PN: MCX556A-ECAT  rev. A3
+ PSID: MT_0000000008
+ SN: MT........
+ FW: 16.28.2006
+ Tempr: 46
+---------------------------------------------------------------------------------------------------
+  PCI_addr   |  RDMA  | Net  | Numa | IpStat  | Link | Rate | LnkCapWidth | LnkStaWidth | HCA_Type
+---------------------------------------------------------------------------------------------------
+0000:81:00.0 | mlx5_2 | ib2  |  1   | up_ip4  |  IB  | 100  |   x16 G3    |   x8 >!<    |  MT4119
+0000:81:00.1 | mlx5_3 | p2p2 |  1   | up_ip46 | Eth  | 100  |   x16 G3    |   x8 >!<    |  MT4119
+---------------------------------------------------------------------------------------------------
+
+```
+
+Output with elastic output disabled
+```
+#lshca -ow Dev=#2 --non-elastic
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Dev #2
+ Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
+ PN: MCX556A-ECAT  rev. A3
+ PSID: MT_0000000008
+ SN: MT.........
+ FW: 16.28.2006
+ Tempr: 46
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  PCI_addr   |  RDMA  | Net  | Port | Numa | LnkStat | IpStat  | Link | Rate | SRIOV | Parent_addr | LnkCapWidth | LnkStaWidth | HCA_Type | Bond  | BondState | BondMiiStat
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+0000:81:00.0 | mlx5_2 | ib2  |  1   |  1   |  actv   | up_ip4  |  IB  | 100  | PF    |      -      |   x16 G3    |   x8 >!<    |  MT4119  | =N/A= |           |
+0000:81:00.1 | mlx5_3 | p2p2 |  1   |  1   |  actv   | up_ip46 | Eth  | 100  | PF    |      -      |   x16 G3    |   x8 >!<    |  MT4119  | =N/A= |           |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+```
+
+
+```
+
+```

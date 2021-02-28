@@ -2,15 +2,15 @@
 * [System view (default)](#System-view)
 * [InfiniBand view](#InfiniBand-view)
 * [RoCE view](#RoCE-view)
-* [Cable view](Cable-view)
+* [Cable view](#Cable-view)
 
 # Supported non standard HCAs and/or configurations
 * [Socket direct HCA](#Socket-direct-HCA)
-* [ROCE LAG (bond)](ROCE-LAG-bond)
+* [ROCE LAG (bond)](#ROCE-LAG-bond)
 
 # Use cases and special features
 * [Clusters debugging](#Clusters-debugging)
-* [Elastic output](Elastic-output)
+* [Elastic output](#Elastic-output)
 
 ***
 # System view

@@ -84,6 +84,7 @@ Dev #2
 ```
 
 # Cable view
+_from ver. 3.5_<br>
 In this view cable related parameters shown.<br>
 Output based on `mlxcables` and `mlxlink` commands. If more information required, use them directly.<br>
 MST device name of each interface showed to ease further investigation.
@@ -115,6 +116,27 @@ mlx5_2 | ib2  |  /dev/mst/mt4119_pciconf0  |  MCP1600-E01A   | MT1729VS03711 |  
 mlx5_3 | p2p2 | /dev/mst/mt4119_pciconf0.1 |  MCP1600-E01A   | MT1729VS03778 |   2m   |      LinkUp       |  100GbE
 -----------------------------------------------------------------------------------------------------------------------------------------------
 
+```
+
+# Traffic view
+_from ver. 3.6_<br>
+In this view traffic related parameters shown.<br>
+K = 1000bit/s
+```
+#lshca -w traff
+----------------------------------------------------------
+Dev #1
+ Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
+ PN: MCX556A-ECAT  rev. A3
+ PSID: MT_0000000008
+ SN: MT1748X03828
+ FW: 16.28.2006
+----------------------------------------------------------
+ RDMA  | Net  | TraffTX | TraffRX
+----------------------------------------------------------
+mlx5_2 | ib2  | 124.0K  | 106.1K
+mlx5_3 | p2p2 |  17.8G  |  15.2G
+----------------------------------------------------------
 ```
 
 # Socket direct HCA

@@ -8,6 +8,7 @@
 # Supported non standard HCAs and/or configurations
 * [Socket direct HCA](#Socket-direct-HCA)
 * [ROCE LAG (bond)](#ROCE-LAG-bond)
+* [SR-IOV](#SR-IOV)
 
 # Use cases and special features
 * [Clusters debugging](#Clusters-debugging)
@@ -204,6 +205,34 @@ rdma_bond_0  | mlx5_bond_0 |   bond0    |  0   | up_ip4 | Eth  | 25/25 |    x8 G
 0000:18:00.0 |             | enp24s0f0  |  0   |   up   | Eth  |  25   |    x8 G3    |  MT4117  | bond0 |    active    |     up
 0000:18:00.1 |             | enp24s0f1  |  0   |   up   |      |       |    x8 G3    |          | bond0 |    active    |     up
 -------------------------------------------------------------------------------------------------------------------------------------
+```
+
+# SR-IOV
+See [this document](https://docs.mellanox.com/pages/viewpage.action?pageId=19798214) for technology and configuration overview<br>
+If SR-IOV VF interfaces exists (see [elastic output](#Elastic-output) section), `Parent_addr` will appear and VFs will be displayed below their parent PFs<br>
+In the example below you see:
+* 2 port HCA with 2 VFs per port configured.
+* second VF of second port attached to the VM (driver information is missing from LSHCA)
+```
+#lshca
+--------------------------------------------------------------------------------------------------------------
+Dev #1
+ Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
+ PN: MCX556A-ECAT  rev. A1
+ PSID: MT_0000000008
+ SN: MT...........
+ FW: 16.27.1016
+ Tempr: 56
+--------------------------------------------------------------------------------------------------------------
+  PCI_addr   |  RDMA   | Net  | Numa |  IpStat  | Link | Rate | SRIOV | Parent_addr  | LnkCapWidth | HCA_Type
+--------------------------------------------------------------------------------------------------------------
+0000:5e:00.0 | mlx5_0  | ib0  |  0   |  up_ip4  |  IB  | 100  | PF    |      -       |   x16 G3    |  MT4119
+0000:5e:00.3 | mlx5_3  | ib3  |  0   | down >!< |  IB  | 100  |   VF  | 0000:5e:00.0 |             |  MT4120
+0000:5e:00.2 | mlx5_2  | ib2  |  0   |  up_ip6  |  IB  | 100  |   VF  | 0000:5e:00.0 |             |  MT4120
+0000:5e:00.1 | mlx5_1  | ib1  |  0   |  up_ip4  |  IB  | 100  | PF    |      -       |   x16 G3    |  MT4119
+0000:5e:00.5 | mlx5_5  | ib5  |  0   |  up_ip46 |  IB  | 100  |   VF  | 0000:5e:00.1 |             |  MT4120
+0000:5e:00.4 |         |      |  0   |          |      |      |   VF  | 0000:5e:00.1 |             |   
+--------------------------------------------------------------------------------------------------------------
 ```
 
 # Clusters debugging

@@ -3,6 +3,7 @@
 * [InfiniBand view](#InfiniBand-view)
 * [RoCE view](#RoCE-view)
 * [Cable view](#Cable-view)
+* [Traffic view](#Traffic-view)
 
 # Supported non standard HCAs and/or configurations
 * [Socket direct HCA](#Socket-direct-HCA)
@@ -129,7 +130,7 @@ Dev #1
  Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
  PN: MCX556A-ECAT  rev. A3
  PSID: MT_0000000008
- SN: MT1748X03828
+ SN: MT...........
  FW: 16.28.2006
 ----------------------------------------------------------
  RDMA  | Net  | TraffTX | TraffRX

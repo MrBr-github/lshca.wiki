@@ -125,19 +125,19 @@ _from ver. 3.6_<br>
 In this view traffic related parameters shown.<br>
 K = 1000bit/s
 ```
-#lshca -w traff
+#lshca -w traffic
 ----------------------------------------------------------
 Dev #1
  Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
- PN: MCX556A-ECAT  rev. A3
+ PN: MCX556A-ECAT  rev. A2
  PSID: MT_0000000008
- SN: MT...........
+ SN: MT..........
  FW: 16.28.2006
 ----------------------------------------------------------
- RDMA  | Net  | TraffTX | TraffRX
+ RDMA  | Net  | TX_bps | RX_bps
 ----------------------------------------------------------
-mlx5_2 | ib2  | 124.0K  | 106.1K
-mlx5_3 | p2p2 |  17.8G  |  15.2G
+mlx5_2 | ib2  |  1.2M  | 45.1G
+mlx5_3 | p2p2 |  0.0   |  0.0
 ----------------------------------------------------------
 ```
 

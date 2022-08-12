@@ -4,6 +4,9 @@
 * [RoCE view](#RoCE-view)
 * [Cable view](#Cable-view)
 * [Traffic view](#Traffic-view)
+* [LLDP view](#LLDP-view)
+* [DPU view](#DPU-view)
+
 
 # Supported non standard HCAs and/or configurations
 * [Socket direct HCA](#Socket-direct-HCA)
@@ -139,6 +142,66 @@ Dev #1
 mlx5_2 | ib2  |  1.2M  | 45.1G
 mlx5_3 | p2p2 |  0.0   |  0.0
 ----------------------------------------------------------
+```
+
+# LLDP view
+_from ver. 3.7_<br>
+In this view one can see [LLDP](https://en.wikipedia.org/wiki/Link_Layer_Discovery_Protocol) information sent by directly connected Ethernet device.<br>
+**NOTE**: LLDP is a passive protocol, it send packets every 30 sec. It might take up to `30_sec x num_of_eth_interfaces` to run<br>
+**NOTE2**: Requires Python3 or lshca binary<br>
+**NOTE3**: Doesn't works on DPUs, correct  for _ver 3.8_
+```
+#lshca -w lldp
+-----------------------------------------------------------------------------------------------------------------------
+Dev #1
+ Desc: Mellanox Technologies MT27800 Family [ConnectX-5]
+ PN: MCX556A-ECAT  rev. A3
+ PSID: MT_0000000008
+ SN: MT1..........
+ FW: 16.33.1048
+ Driver: mlnx_ofed-5.6-1.0.3.3
+-----------------------------------------------------------------------------------------------------------------------
+  PCI_addr   |  RDMA  | Net  | Numa | IpStat  | LLDPportId | LLDPsysName | LLDPmgmtAddr |         LLDPsysDescr
+-----------------------------------------------------------------------------------------------------------------------
+0000:81:00.0 | mlx5_2 | ib2  |  1   | up_ip4  |            |             |              |
+0000:81:00.1 | mlx5_3 | p2p2 |  1   | up_ip46 |   Eth1/5   |   sw-eth    | 192.168.1.28 | MSN2700,Onyx,SWv3.9.3302-001
+-----------------------------------------------------------------------------------------------------------------------
+```
+
+# DPU view
+_from ver. 3.8_<br>
+In this view DPU related parameters shown, main use from DPU operating system (ARM)<br>
+See following articles for better understanding of the output
+- [Modes of Operation](https://docs.nvidia.com/networking/display/BlueFieldDPUOSLatest/Modes+of+Operation)
+- [Kernel Representors Model](https://docs.nvidia.com/networking/display/BlueFieldDPUOSLatest/Kernel+Representors+Model)
+
+Also this view allows to see only active RDMA ports, thus greatly reduces info overload. 8 lines instead of 136
+
+**NOTE**: Requires Python3 or lshca binary
+```
+root@d....2-bf2:~# lshca  -w dpu
+-------------------------------------------------------------------------------------------------
+Dev #1
+ Desc: Mellanox Technologies MT42822 BlueField-2 integrated ConnectX-6 Dx network controller
+ PN: MBF2H332A-AENOT  rev. A1
+ PSID: MT_0000000539
+ SN: MT.........
+ FW: 24.34.1002
+ Driver: mlnx_ofed-5.7-1.0.2.0
+ DPUmode: ECPF
+ BFBver: DOCA_1.4.0_BSP_3.9.2_Ubuntu_20.04-4
+-------------------------------------------------------------------------------------------------
+ RDMA  | Port |     Net     | OvsBrdg | LnkStat |  IpStat  | UplnkRepr | PfRepr | VfRepr | SRIOV
+-------------------------------------------------------------------------------------------------
+mlx5_0 |  1   | en3f0pf0sf0 | ovsbr1  |  actv   | up_noip* |    p0     | pf0hpf |        | PF
+mlx5_2 |  1   | enp3s0f0s0  |         |  actv   | up_ip46  |           |        |        |   SF
+mlx5_0 |  2   |             |         |  actv   |          |           |        |        | PF
+mlx5_0 |  67  |             |         |  actv   |          |           |        |        | PF
+mlx5_1 |  1   | en3f1pf1sf0 | ovsbr2  |  actv   | up_noip* |    p1     | pf1hpf |        | PF
+mlx5_3 |  1   | enp3s0f1s0  |         |  actv   |  up_ip6  |           |        |        |   SF
+mlx5_1 |  2   |             |         |  actv   |          |           |        |        | PF
+mlx5_1 |  67  |             |         |  actv   |          |           |        |        | PF
+-------------------------------------------------------------------------------------------------
 ```
 
 # Socket direct HCA

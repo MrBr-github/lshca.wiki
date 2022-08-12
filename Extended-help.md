@@ -5,13 +5,14 @@
 Note: BDF is a Bus-Device-Function PCI address. Each HCA port/vf has unique BDF.
 
 HCA header:
-  Dev   - Device number. Enumerated value padded with #
-  Desc  - HCA description as appears in lspci output
-  FW    - HCA currently running firmware version
-  PN    - HCA part number including revision
-  SN    - HCA serial number
-  PSID  - HCA PSID number (Parameter Set ID)
-  Tempr - HCA temperature. Based on mget_temp utility from MFT
+  Dev    - Device number. Enumerated value padded with #
+  Desc   - HCA description as appears in lspci output
+  FW     - HCA currently running firmware version
+  PN     - HCA part number including revision
+  SN     - HCA serial number
+  PSID   - HCA PSID number (Parameter Set ID)
+  Driver - Driver source (mlnx_ofed/inbox) and it version
+  Tempr  - HCA temperature. Based on mget_temp utility from MFT
 
 BDF devices:
  Generic
@@ -39,14 +40,15 @@ BDF devices:
   Link          - Link type. Possible values:
                     IB  - InfiniBand
                     Eth - Ethernet
-  LnkCapWidth   - PCI width capability. Number of PCI lanes required by HCA. PF only.
-  LnkStaWidth   - PCI width status. Number of PCI lanes avaliable for HCA in current slot. PF only.
+  LnkCapWidth   - PCI width capability. Number of PCI lanes and PCI generation required by HCA. PF only.
+  LnkStaWidth   - PCI width status. Number of PCI lanes and PCI generation avaliable for HCA in current slot. PF only.
   Parent_addr   - BDF address of SRIOV parent Physical Function for this Virtual Function
   Rate          - Link rate in Gbit/s
                   On bond master, will show all slave speeds delimited by /
-  SRIOV         - SRIOV function type. Possible values:
+  SRIOV         - SRIOV and more function types. Possible values:
                     PF - Physical Function
                     VF - Virtual Function
+                    SF - Scalable Function
   Bond          - Name of Bond parent
   BondState     - On slave interface - status in a bond
                   On master interface - bonding policy appended by xmit hash policy if relevant
@@ -85,11 +87,45 @@ BDF devices:
                            │└──── pfc - expected "00010000"
                            └───── trust - expected "dscp"
 
+ Traffic view (K, M ,G used for human readability. K = 1000 bit.)
+  TX_bps    - Transmitted traffic in bit/sec. Based on port_rcv_data counter
+  RX_bps    - Received traffic in bit/sec. Based on port_xmit_data counter
+  PktSeqErr - The number of received NAK sequence error packets (counts how many times there was a sequence number gap)
+              Based on packet_seq_err counter
+
+ LLDP view
+     This view relies on:
+      * LLDP information been sent by the connected switch (if not NoLldpRcvd error msg will be received)
+      * local port should be up and valid (if not LnkDown/LnkStatUnclr warning msg will be received)
+     NOTE1: using this view puts interfaces in to promiscuous mode, use with CAUTION
+     NOTE2: the script waits for LLDP packets to arrive,
+            it might take 35 * num_of_interfaces sec to complete
+  LLDPportId    - Switch port description. LLDP TLV 2
+  LLDPsysName   - Switch system name. LLDP TLV 5
+  LLDPmgmtAddr  - Switch management IP address. LLDP TLV 8
+  LLDPsysDescr  - Switch system description. Usualy contains Switch type, OS type and OS ver. LLDP TLV 6
+
+ DPU view
+  DPUmode   - DPU mode of operation.
+    See link detailed explanations: https://docs.nvidia.com/networking/display/BlueFieldDPUOSLatest/Modes+of+Operation
+    Possible values:
+        ECPF      - the NIC resources and functionality are owned and controlled by the embedded Arm subsystem
+        RestrHost - ECPF with DPU controled ONLY via ARM subsystem
+        NIC       - DPU behaves exactly like an adapter card from the perspective of the external host
+        Separated - network function is assigned to both the Arm cores and the x86 host cores. Traffic reaches both of them
+        Undefined - Failed to identify DPU operation mode
+  BFBver    - version of DPU BFB image. Works ONLY within the DPU os
+  UplnkRepr - Uplink representor
+  PfRepr    - PF representors
+  VfRepr    - VF representors
+  OvsBrdg   - OVS bridge see link [representors] for more information
+  [representors] - https://docs.nvidia.com/networking/display/BlueFieldDPUOSLatest/Kernel+Representors+Model
+
 --== Elastic output rules ==--
 Elastic output comes to reduce excessive information in human readable output.
 Following will be removed per HCA if the condition is True
-SRIOV, Parent_addr
-             - if there is no SRIOV VF
+SRIOV        - if there are only PF
+Parent_addr  - if there is no SRIOV VF
 LnkStaWidth  - if LnkStaWidth matches LnkCapWidth
 Port         - if all Port values are 1
 LnkStat      - if all LnkStat valuse are "actv"
@@ -97,4 +133,9 @@ IpStat       - if all LnkStat valuse are "down"
 Bond, BondState, BondMiiStat
              - if no bond device configured
 PhyAnalisys  - if no issue detected
+DPUmode      - if it has no value
+BFBver       - if it has no value
+LLDPportId, LLDPsysName, LLDPmgmtAddr, LLDPsysDescr
+             - if the interface is not Ethernet
+Whole BDF    - if it part of DPU and LnkStat is nop (unused BDFs)
 ```
